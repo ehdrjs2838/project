@@ -185,6 +185,8 @@ function showStep() {
   const step = c.steps[stepIndex];
   $("step-label").textContent = c.steps.length > 1 ? `질문 ${stepIndex + 1} / ${c.steps.length}` : "";
   $("case-question").textContent = step.question;
+  $("hint-box").classList.add("hidden");
+  $("hint-btn").setAttribute("aria-expanded", "false");
 
   $("answer").value = "";
   $("answer").disabled = true;
@@ -838,3 +840,39 @@ function importBackup(text) {
   renderProgress();
   return `✅ 기록 ${added}건과 즐겨찾기 ${starAdded}개를 불러왔어요. (이미 있던 기록은 건너뜀)`;
 }
+
+// ---------- 💡 답변 구조 힌트 ----------
+// 모범답안을 보기 전에, 분야별로 "어떤 순서로 말하면 좋은지" 틀만 보여 줌 (정답 내용은 숨김)
+const ANSWER_HINTS = {
+  "임상실무": ["① 환자 안전 확보·즉시 할 일", "② 상태 사정(활력징후·증상)", "③ 처방·지침에 따른 중재", "④ 담당의·상급자 보고", "⑤ 재평가·기록, 재발 방지"],
+  "환자·보호자": ["① 감정 공감·경청", "② 불만·요구의 원인 파악", "③ 이유 설명과 가능한 대안 제시", "④ 필요하면 담당의·관련 부서 연결, 보고", "⑤ 기록·이후 관계 회복"],
+  "우선순위": ["① 기도·호흡·순환(ABC) 문제 먼저", "② 생명을 위협하는 급성 변화", "③ 통증·불편 같은 실제 문제", "④ 시간이 정해진 투약·처치", "⑤ 행정·문의는 마지막, 동료 도움 요청", "※ 순서마다 '왜'를 한 문장씩"],
+};
+// 임상사례는 질문 단계(진단 → 이유 → 중재)마다 힌트가 다름
+const CASE_STEP_HINTS = [
+  ["간호진단 형식: \"~와 관련된 ~\" (원인 + 문제)", "가장 생명과 직결된 문제를 먼저 고르기"],
+  ["주관적 자료(환자가 한 말) + 객관적 자료(수치·관찰)", "자료가 왜 그 진단을 뒷받침하는지 연결"],
+  ["관찰(사정) → 처치(처방에 따라) → 교육 순서", "각 중재의 목적을 짧게 덧붙이기", "악화 시 보고 기준 말하기"],
+];
+function currentHint() {
+  const c = currentCase;
+  if (!c) return [];
+  if (c.category === "임상사례") return CASE_STEP_HINTS[stepIndex] || CASE_STEP_HINTS[CASE_STEP_HINTS.length - 1];
+  return ANSWER_HINTS[c.category] || [];
+}
+$("hint-btn").onclick = () => {
+  const box = $("hint-box");
+  const open = box.classList.contains("hidden");
+  if (open) {
+    box.innerHTML = "";
+    const ul = document.createElement("ul");
+    currentHint().forEach((t) => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+  box.classList.toggle("hidden", !open);
+  $("hint-btn").setAttribute("aria-expanded", String(open));
+};

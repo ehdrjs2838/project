@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>간호 면접 케이스 연습</title>
-  <link rel="stylesheet" href="style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=26">
   <script>
     // 저장된 화면 모드(없으면 기기 설정)를 페이지가 그려지기 전에 적용해 깜빡임 방지
     (function () {
@@ -77,6 +77,8 @@
         </dl>
         <p class="step-label" id="step-label"></p>
         <p class="question" id="case-question"></p>
+        <button class="hint-btn" id="hint-btn" aria-expanded="false">💡 답변 구조 힌트</button>
+        <div class="hint-box hidden" id="hint-box"></div>
 
         <div class="timer-row">
           <label>답변 시간
@@ -181,7 +183,7 @@
   </footer>
 
   <button class="to-top hidden" id="to-top" aria-label="맨 위로">▲</button>
-  <script src="cases.js?v=25"></script>
-  <script src="app.js?v=25"></script>
+  <script src="cases.js?v=26"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>
