@@ -351,3 +351,12 @@ html.dark .timer.over, html.dark .mic-status { color: #f87171; }
 /* 오늘 목표 달성 시 강조 */
 .streak.done { color: #15803d; }
 html.dark .streak.done { color: #86efac; }
+
+/* 맨 위로 버튼 */
+.to-top {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 20;
+  width: 2.75rem; height: 2.75rem; border-radius: 999px; border: none;
+  background: #0f766e; color: #fff; font-size: 1rem; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.to-top:hover { background: #115e59; }

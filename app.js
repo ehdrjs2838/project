@@ -750,3 +750,10 @@ $("clear-btn").onclick = () => {
 setupMic();
 renderChips();
 nextCase();
+
+// ---------- 맨 위로 버튼 ----------
+// 화면을 600px 넘게 내리면 오른쪽 아래에 나타나고, 누르면 맨 위로 부드럽게 이동
+window.addEventListener("scroll", () => {
+  $("to-top").classList.toggle("hidden", window.scrollY < 600);
+}, { passive: true });
+$("to-top").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
