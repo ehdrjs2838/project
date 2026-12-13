@@ -274,3 +274,20 @@ footer {
 /* 문제 목록 검색 */
 .case-search { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1rem; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 12px; }
 .case-search:focus { outline: 2px solid #0f766e; border-color: #0f766e; }
+
+/* 상단 바를 화면 위에 고정해 언제든 탭 이동 */
+.topbar { position: sticky; top: 0; z-index: 10; }
+
+/* 휴대폰: 문제까지 덜 스크롤하도록 위쪽 영역을 촘촘하게 */
+@media (max-width: 640px) {
+  .topbar { padding: 0.6rem 0.9rem; }
+  .topbar h1 { font-size: 1.05rem; }
+  .tab { padding: 0.35rem 0.75rem; font-size: 0.9rem; }
+  main { padding-top: 0.9rem; }
+  /* 분야 버튼을 한 줄로 두고 옆으로 밀어서 보기 */
+  .chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; }
+  .filters { margin-bottom: 0.75rem; }
+  .card { padding: 1rem; }
+}
