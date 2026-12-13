@@ -336,3 +336,14 @@ html.dark .timer.over, html.dark .mic-status { color: #f87171; }
 
 /* 기록 탭 버튼 묶음 */
 .history-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+/* 글자 크기 버튼: 단계가 올라갈수록 "가"도 커지고 굵어짐 */
+.font-btn { font-weight: 700; font-size: 0.95rem; min-width: 2rem; }
+.font-btn[data-level="1"] { font-size: 1.1rem; }
+.font-btn[data-level="2"] { font-size: 1.25rem; }
+/* 글자를 키워도 탭 이름이 두 줄로 깨지지 않게 */
+.tab { white-space: nowrap; }
+@media (max-width: 640px) {
+  .tabs { flex-wrap: nowrap; gap: 0.1rem; }
+  .tab { padding: 0.35rem 0.6rem; }
+}

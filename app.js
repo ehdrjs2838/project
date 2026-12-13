@@ -650,6 +650,30 @@ $("theme-btn").onclick = () => {
   updateThemeButton();
 };
 updateThemeButton();
+
+// ---------- 글자 크기 ----------
+// "가" 버튼을 누를 때마다 보통 → 크게 → 아주 크게 → 보통 (화면 전체가 rem 단위라 함께 커짐)
+const FONT_SIZES = [
+  { size: "100%", label: "보통" },
+  { size: "112.5%", label: "크게" },
+  { size: "125%", label: "아주 크게" }
+];
+let fontLevel = +localStorage.getItem("nurseInterview.fontSize") || 0;
+if (!FONT_SIZES[fontLevel]) fontLevel = 0;
+function applyFontSize() {
+  const f = FONT_SIZES[fontLevel];
+  document.documentElement.style.fontSize = f.size;
+  $("font-btn").setAttribute("aria-label", `글자 크기: ${f.label} (누르면 바뀜)`);
+  $("font-btn").title = `글자 크기: ${f.label}`;
+  $("font-btn").dataset.level = fontLevel;
+}
+$("font-btn").onclick = () => {
+  fontLevel = (fontLevel + 1) % FONT_SIZES.length;
+  localStorage.setItem("nurseInterview.fontSize", fontLevel);
+  applyFontSize();
+};
+applyFontSize();
+
 $("mock-stop").onclick = nextCase;
 $("next-step-btn").onclick = nextStep;
 $("case-search").oninput = renderList;
