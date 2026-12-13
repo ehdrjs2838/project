@@ -664,6 +664,54 @@ document.addEventListener("keydown", (e) => {
     reveal();
   }
 });
+// ---------- 복습 노트 저장 ----------
+// 케이스별 가장 최근 평가가 🔁인 문제를 모아, 상황·질문·내 답변·모범답안·키워드를 글로 정리
+function buildReviewNote() {
+  const latest = {};
+  for (const r of loadRecords()) latest[r.caseId] = r; // 뒤의 기록이 가장 최근
+  const items = CASES.filter((c) => latest[c.id] && latest[c.id].rating === "again");
+  if (items.length === 0) return null;
+  const lines = [`간호 면접 복습 노트 (${dayKey(Date.now())}) · ${items.length}문제`, ""];
+  items.forEach((c, n) => {
+    const r = latest[c.id];
+    lines.push(`■ ${n + 1}. [${c.category}] ${c.title}`);
+    lines.push(`환자: ${c.patient}`);
+    lines.push(`상황: ${c.situation}`);
+    lines.push("");
+    c.steps.forEach((s, i) => {
+      lines.push(c.steps.length > 1 ? `Q${i + 1}. ${s.question}` : `Q. ${s.question}`);
+      lines.push("모범답안:");
+      if (Array.isArray(s.answer)) s.answer.forEach((a, k) => lines.push(`  ${k + 1}) ${a}`));
+      else lines.push(`  ${s.answer}`);
+      lines.push(`핵심 키워드: ${s.keywords.join(", ")}`);
+      lines.push("");
+    });
+    lines.push("내 답변(" + r.date.slice(0, 10) + "):");
+    lines.push(r.answer && r.answer.trim() ? r.answer : "(입력한 답변 없음)");
+    if (c.followUps && c.followUps.length) lines.push("꼬리질문: " + c.followUps.join(" / "));
+    lines.push("", "----------------------------------------", "");
+  });
+  return lines.join("\n");
+}
+
+$("note-btn").onclick = () => {
+  const text = buildReviewNote();
+  if (!text) {
+    $("note-hint").textContent = "🔁 다시 볼 문제가 없어요. 연습할 때 '다시 볼래요'로 평가한 문제가 여기에 모여요.";
+    return;
+  }
+  // 파일로 내려받기 (서버 없이 브라우저에서 바로 만듦)
+  const blob = new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `간호면접_복습노트_${dayKey(Date.now())}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $("note-hint").textContent = "복습 노트를 저장했어요. 다운로드 폴더를 확인해 보세요.";
+};
+
 $("clear-btn").onclick = () => {
   if (confirm("모든 연습 기록을 지울까요? 되돌릴 수 없어요.")) {
     localStorage.removeItem(STORAGE_KEY);

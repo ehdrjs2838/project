@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>간호 면접 케이스 연습</title>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <script>
     // 저장된 화면 모드(없으면 기기 설정)를 페이지가 그려지기 전에 적용해 깜빡임 방지
     (function () {
@@ -150,8 +150,12 @@
       <div class="card">
         <div class="history-head">
           <h2>최근 연습 기록</h2>
-          <button class="btn small danger" id="clear-btn">기록 지우기</button>
+          <div class="history-actions">
+            <button class="btn small" id="note-btn">📄 복습 노트 저장</button>
+            <button class="btn small danger" id="clear-btn">기록 지우기</button>
+          </div>
         </div>
+        <p class="hint" id="note-hint">가장 최근에 🔁로 평가한 문제를 내 답변·모범답안과 함께 텍스트 파일로 저장해요.</p>
         <ul class="history" id="history-list"></ul>
       </div>
     </section>
@@ -162,7 +166,7 @@
     실제 처치는 소속 병원 지침과 의사 처방을 따르며, 내용은 교과서·실습 지침으로 확인하세요.
   </footer>
 
-  <script src="cases.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="cases.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

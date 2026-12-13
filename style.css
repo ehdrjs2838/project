@@ -333,3 +333,6 @@ html.dark .rate.again:hover, html.dark .btn.secondary.recording { background: #7
 html.dark .btn.danger { color: #fca5a5; border-color: #7f1d1d; }
 html.dark .timer.warning { color: #fbbf24; }
 html.dark .timer.over, html.dark .mic-status { color: #f87171; }
+
+/* 기록 탭 버튼 묶음 */
+.history-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
