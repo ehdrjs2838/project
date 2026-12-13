@@ -8,6 +8,9 @@ let answering = false;
 let stepIndex = 0;      // 여러 질문이 있는 케이스에서 지금 몇 번째 질문인지
 let checkedSoFar = 0;   // 앞 질문들에서 체크한 키워드 수
 let answersSoFar = [];  // 앞 질문들에서 쓴 답변
+let secondsSoFar = 0;   // 앞 질문들에서 쓴 답변 시간
+let deck = [];          // 아직 안 나온 문제 목록 (다 돌면 다시 섞음)
+let deckKey = "";       // 덱을 만든 필터 조건
 
 const $ = (id) => document.getElementById(id);
 
@@ -46,7 +49,13 @@ function renderChips() {
   ["전체", ...CATEGORIES].forEach((cat) => {
     const btn = document.createElement("button");
     btn.className = "chip" + (cat === selectedCategory ? " active" : "");
+    const n = cat === "전체" ? CASES.length : CASES.filter((c) => c.category === cat).length;
     btn.textContent = cat;
+    const count = document.createElement("span");
+    count.className = "chip-count";
+    count.textContent = n;
+    btn.appendChild(count);
+    btn.setAttribute("aria-pressed", cat === selectedCategory);
     btn.onclick = () => {
       selectedCategory = cat;
       renderChips();
@@ -66,11 +75,23 @@ function candidateCases() {
   return list;
 }
 
+// 선택한 분야에서 몇 문제를 연습했는지 표시
+function renderProgress() {
+  const inCat = selectedCategory === "전체" ? CASES : CASES.filter((c) => c.category === selectedCategory);
+  const ratings = latestRatings();
+  const done = inCat.filter((c) => ratings[c.id]).length;
+  const again = inCat.filter((c) => ratings[c.id] === "again").length;
+  $("progress-text").textContent =
+    `${selectedCategory} ${inCat.length}문제 중 ${done}문제 연습` + (again ? ` · 다시 볼 문제 ${again}개` : "");
+  $("progress-fill").style.width = inCat.length ? (done / inCat.length) * 100 + "%" : "0";
+}
+
 // ===== 문제 출제 =====
 function nextCase() {
   const list = candidateCases();
   stopTimer();
   stopMic();
+  renderProgress();
 
   if (list.length === 0) {
     $("case-card").classList.add("hidden");
@@ -80,11 +101,32 @@ function nextCase() {
   $("case-card").classList.remove("hidden");
   $("empty-message").classList.add("hidden");
 
-  // 방금 본 문제는 가능하면 피해서 랜덤 선택
-  let pool = list;
-  if (currentCase && list.length > 1) pool = list.filter((c) => c.id !== currentCase.id);
-  currentCase = pool[Math.floor(Math.random() * pool.length)];
+  currentCase = drawFromDeck(list);
   showCase(currentCase);
+}
+
+// 조건에 맞는 문제를 섞어 한 바퀴 다 나올 때까지 겹치지 않게 출제
+function drawFromDeck(list) {
+  const key = selectedCategory + "|" + $("review-only").checked + "|" + list.map((c) => c.id).join(",");
+  if (key !== deckKey) {
+    deckKey = key;
+    deck = [];
+  }
+  if (deck.length === 0) {
+    deck = shuffle(list.map((c) => c.id));
+    // 새 바퀴의 첫 문제가 방금 본 문제와 같으면 뒤로 보냄
+    if (currentCase && deck.length > 1 && deck[0] === currentCase.id) deck.push(deck.shift());
+  }
+  const id = deck.shift();
+  return list.find((c) => c.id === id);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
 function showCase(c) {
@@ -96,6 +138,7 @@ function showCase(c) {
   stepIndex = 0;
   checkedSoFar = 0;
   answersSoFar = [];
+  secondsSoFar = 0;
   showStep();
 }
 
@@ -178,14 +221,28 @@ function reveal() {
   const step = currentCase.steps[stepIndex];
   const isLast = stepIndex === currentCase.steps.length - 1;
 
+  const mine = $("answer").value.trim();
+  $("my-answer").textContent = mine || "(입력한 답변이 없어요. 말로만 연습했다면 떠올린 내용과 비교해 보세요.)";
+  $("my-answer").classList.toggle("empty", !mine);
+
   const kw = $("keywords");
   kw.innerHTML = "";
+  let autoCount = 0;
   step.keywords.forEach((k, i) => {
     const li = document.createElement("li");
     li.innerHTML = `<label><input type="checkbox" data-index="${i}"><span></span></label>`;
     li.querySelector("span").textContent = k;
+    // 답변에 키워드의 핵심 단어가 모두 들어 있으면 미리 체크 (직접 확인·수정 가능)
+    if (keywordInAnswer(k, mine)) {
+      li.querySelector("input").checked = true;
+      li.classList.add("auto");
+      autoCount++;
+    }
     kw.appendChild(li);
   });
+  $("auto-hint").textContent = autoCount
+    ? `답변에서 찾은 키워드 ${autoCount}개를 미리 체크했어요. 맞는지 확인하고 고쳐 주세요.`
+    : "";
 
   // 모범답안: 문장이면 문단으로, 배열이면 순서 목록으로
   const box = $("model-answer");
@@ -218,9 +275,23 @@ function reveal() {
   $("review").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+// 키워드를 단어로 나눠, 두 글자 이상인 단어가 모두 답변에 있으면 "찾음"
+// 예) "혈당 측정" → 답변에 "혈당"과 "측정"이 모두 있으면 체크
+function keywordInAnswer(keyword, answer) {
+  if (!answer) return false;
+  const text = answer.replace(/\s+/g, "");
+  const words = keyword
+    .replace(/\(.*?\)/g, " ") // 괄호 속 보충 설명은 제외
+    .split(/[\s·,/]+/)
+    .map((w) => w.replace(/[^가-힣A-Za-z0-9₂%~]/g, ""))
+    .filter((w) => w.length >= 2);
+  return words.length > 0 && words.every((w) => text.includes(w));
+}
+
 // 현재 질문의 체크 수·답변을 모아 두기
 function collectStep() {
   checkedSoFar += $("keywords").querySelectorAll("input:checked").length;
+  secondsSoFar += elapsed;
   const text = $("answer").value.trim();
   answersSoFar.push(currentCase.steps.length > 1 ? `[질문 ${stepIndex + 1}] ${text || "(답변 없음)"}` : text);
 }
@@ -238,8 +309,8 @@ function rate(rating) {
     caseId: currentCase.id,
     date: new Date().toISOString(),
     rating,
-    seconds: elapsed,
-    limit: timeLimit(),
+    seconds: secondsSoFar, // 여러 질문이면 모든 질문의 답변 시간 합
+    limit: timeLimit() * currentCase.steps.length,
     checked: checkedSoFar,
     total: totalKeywords(currentCase),
     answer: answersSoFar.join("\n")
@@ -361,15 +432,65 @@ function updateMicButton() {
   const btn = $("mic-btn");
   btn.classList.toggle("recording", listening);
   btn.textContent = listening ? "⏹ 말하기 멈추기" : "🎤 말로 답하기";
+  // 듣는 중에 직접 타이핑하면 인식 결과가 덮어쓰므로, 듣는 동안은 읽기 전용
+  $("answer").readOnly = listening;
   $("mic-status").textContent = listening ? "듣는 중…" : $("mic-status").textContent.replace("듣는 중…", "");
+}
+
+// ===== 문제 목록 화면 =====
+const RATING_EMOJI = { good: "😊", ok: "🙂", again: "🔁" };
+
+function renderList() {
+  const ratings = latestRatings();
+  const box = $("case-list");
+  box.innerHTML = "";
+  CATEGORIES.forEach((cat) => {
+    const cases = CASES.filter((c) => c.category === cat);
+    const card = document.createElement("div");
+    card.className = "card";
+    const h2 = document.createElement("h2");
+    h2.textContent = `${cat} (${cases.length})`;
+    card.appendChild(h2);
+    const ul = document.createElement("ul");
+    ul.className = "case-list";
+    cases.forEach((c) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.className = "case-item";
+      btn.innerHTML = `<span class="status"></span><span class="name"></span><span class="tag"></span>`;
+      btn.querySelector(".status").textContent = RATING_EMOJI[ratings[c.id]] || "·";
+      btn.querySelector(".name").textContent = c.title;
+      btn.querySelector(".tag").textContent = c.tag || "";
+      btn.onclick = () => practiceCase(c.id);
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    box.appendChild(card);
+  });
+}
+
+// 목록에서 고른 문제를 연습 화면에 띄우기
+function practiceCase(id) {
+  stopTimer();
+  stopMic();
+  currentCase = CASES.find((c) => c.id === id);
+  showView("practice");
+  $("case-card").classList.remove("hidden");
+  $("empty-message").classList.add("hidden");
+  showCase(currentCase);
+  window.scrollTo({ top: 0 });
 }
 
 // ===== 탭 전환 =====
 function showView(view) {
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.view === view));
   $("view-practice").classList.toggle("hidden", view !== "practice");
+  $("view-list").classList.toggle("hidden", view !== "list");
   $("view-history").classList.toggle("hidden", view !== "history");
+  if (view === "list") renderList();
   if (view === "history") renderHistory();
+  if (view === "practice") renderProgress();
 }
 
 // ===== 시작 =====
@@ -382,6 +503,13 @@ $("mic-btn").onclick = toggleMic;
 $("review-only").onchange = nextCase;
 $("time-limit").onchange = () => { if (!answering) elapsed = 0; updateTimerDisplay(); };
 document.querySelectorAll(".rate").forEach((b) => (b.onclick = () => rate(b.dataset.rating)));
+// 답변 중 Ctrl+Enter(맥은 Cmd+Enter)로 모범답안 보기
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && answering) {
+    e.preventDefault();
+    reveal();
+  }
+});
 $("clear-btn").onclick = () => {
   if (confirm("모든 연습 기록을 지울까요? 되돌릴 수 없어요.")) {
     localStorage.removeItem(STORAGE_KEY);

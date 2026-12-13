@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>간호 면접 케이스 연습</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <header class="topbar">
     <h1>🩺 간호 면접 케이스 연습</h1>
     <nav class="tabs">
       <button class="tab active" data-view="practice">연습</button>
+      <button class="tab" data-view="list">문제 목록</button>
       <button class="tab" data-view="history">기록</button>
     </nav>
   </header>
@@ -24,6 +25,11 @@
           <input type="checkbox" id="review-only">
           다시 볼 문제만
         </label>
+      </div>
+
+      <div class="progress" id="progress">
+        <div class="progress-text" id="progress-text"></div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
       </div>
 
       <div id="empty-message" class="card empty hidden">
@@ -63,14 +69,24 @@
           <span class="mic-status" id="mic-status"></span>
           <button class="btn primary" id="reveal-btn" disabled>답변 완료 · 모범답안 보기</button>
         </div>
+        <p class="shortcut-hint">답변 중 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>를 누르면 바로 모범답안을 볼 수 있어요.</p>
 
         <div id="review" class="review hidden">
-          <h3>핵심 키워드 체크</h3>
-          <p class="hint">내 답변에 들어간 키워드를 직접 체크해 보세요.</p>
-          <ul class="keywords" id="keywords"></ul>
+          <div class="compare">
+            <div>
+              <h3>내 답변</h3>
+              <div class="my-answer" id="my-answer"></div>
+            </div>
+            <div>
+              <h3>모범답안</h3>
+              <div class="model-answer" id="model-answer"></div>
+            </div>
+          </div>
 
-          <h3>모범답안</h3>
-          <div class="model-answer" id="model-answer"></div>
+          <h3>핵심 키워드 체크</h3>
+          <p class="hint">모범답안과 비교하며, 내 답변에 들어간 키워드를 체크해 보세요.</p>
+          <p class="hint auto-hint" id="auto-hint"></p>
+          <ul class="keywords" id="keywords"></ul>
 
           <div id="next-step-row" class="next-step-row hidden">
             <button class="btn primary" id="next-step-btn">다음 질문 ▶</button>
@@ -98,6 +114,12 @@
     </section>
 
     <!-- 기록 화면 -->
+    <!-- 문제 목록 화면 -->
+    <section id="view-list" class="view hidden">
+      <p class="list-hint">연습하고 싶은 문제를 눌러 바로 풀어 보세요. 😊🙂🔁는 가장 최근 스스로 평가예요.</p>
+      <div id="case-list"></div>
+    </section>
+
     <section id="view-history" class="view hidden">
       <div class="card">
         <h2>분야별 연습 현황</h2>
@@ -121,7 +143,7 @@
     실제 처치는 소속 병원 지침과 의사 처방을 따르며, 내용은 교과서·실습 지침으로 확인하세요.
   </footer>
 
-  <script src="cases.js"></script>
-  <script src="app.js"></script>
+  <script src="cases.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
