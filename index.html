@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>간호 면접 케이스 연습</title>
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
   <script>
     // 저장된 화면 모드(없으면 기기 설정)를 페이지가 그려지기 전에 적용해 깜빡임 방지
     (function () {
@@ -34,6 +34,7 @@
     <section id="view-practice" class="view">
       <div class="filters">
         <div class="chips" id="category-chips"></div>
+        <div class="toggles">
         <label class="review-toggle">
           <input type="checkbox" id="review-only">
           다시 볼 문제만
@@ -42,6 +43,7 @@
           <input type="checkbox" id="star-only">
           ⭐ 즐겨찾기만
         </label>
+        </div>
       </div>
 
       <div class="progress" id="progress">
@@ -176,7 +178,7 @@
   </footer>
 
   <button class="to-top hidden" id="to-top" aria-label="맨 위로">▲</button>
-  <script src="cases.js?v=22"></script>
-  <script src="app.js?v=22"></script>
+  <script src="cases.js?v=23"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>

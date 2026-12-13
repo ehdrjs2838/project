@@ -367,3 +367,11 @@ html.dark .streak.done { color: #86efac; }
   font-size: 1.35rem; line-height: 1; padding: 0.15rem 0.3rem; color: #d97706;
 }
 .star-btn:hover { transform: scale(1.1); }
+
+/* 17회차: ⭐ 버튼을 카드 오른쪽 위에 고정해 제목이 길어도 줄이 밀리지 않게 */
+.case-head { position: relative; padding-right: 2.2rem; }
+.star-btn { position: absolute; top: -0.2rem; right: -0.3rem; margin-left: 0; }
+/* ▲ 버튼이 페이지 맨 아래 "다른 문제" 버튼을 가리지 않도록 아래 여백 확보 */
+body { padding-bottom: 4.5rem; }
+/* 체크박스 두 개를 한 묶음으로 (PC에서 오른쪽에 나란히) */
+.toggles { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
