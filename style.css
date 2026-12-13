@@ -291,3 +291,13 @@ footer {
   .filters { margin-bottom: 0.75rem; }
   .card { padding: 1rem; }
 }
+
+/* 모의면접 */
+.mock-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.mock-status { font-weight: 700; color: #0f766e; }
+#mock-stop { margin-left: auto; }
+.mock-summary { font-weight: 600; margin: 0 0 0.5rem; }
+.mock-list { padding-left: 1.1rem; margin: 0 0 0.75rem; }
+.mock-list li { margin-bottom: 0.25rem; }
+.mock-tip { color: #4b5563; font-size: 0.92rem; }
+.mock-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }

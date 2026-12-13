@@ -11,6 +11,8 @@ let answersSoFar = [];  // 앞 질문들에서 쓴 답변
 let secondsSoFar = 0;   // 앞 질문들에서 쓴 답변 시간
 let deck = [];          // 아직 안 나온 문제 목록 (다 돌면 다시 섞음)
 let deckKey = "";       // 덱을 만든 필터 조건
+let mock = null;        // 모의면접 진행 상태 { cases, index, results }
+const MOCK_SIZE = 5;
 
 const $ = (id) => document.getElementById(id);
 
@@ -111,6 +113,9 @@ function studyStats() {
 
 // ===== 문제 출제 =====
 function nextCase() {
+  if (mock) endMock();
+  $("mock-result").classList.add("hidden");
+  $("next-btn").classList.remove("hidden");
   const list = candidateCases();
   stopTimer();
   stopMic();
@@ -338,11 +343,100 @@ function rate(rating) {
     total: totalKeywords(currentCase),
     answer: answersSoFar.join("\n")
   });
+  if (mock) {
+    mock.results.push({ c: currentCase, rating, seconds: secondsSoFar, checked: checkedSoFar, total: totalKeywords(currentCase) });
+    mock.index++;
+    if (mock.index < mock.cases.length) showMockCase();
+    else finishMock();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   nextCase();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 // ===== 기록 화면 =====
+// ---------- 모의면접 모드 ----------
+// 지금 고른 분야(와 "다시 볼 문제만")에서 겹치지 않게 최대 5문제를 뽑아 연달아 출제
+function startMock() {
+  const list = candidateCases();
+  if (list.length === 0) return;
+  mock = { cases: shuffle([...list]).slice(0, MOCK_SIZE), index: 0, results: [] };
+  $("mock-result").classList.add("hidden");
+  $("mock-btn").classList.add("hidden");
+  $("mock-stop").classList.remove("hidden");
+  $("next-btn").classList.add("hidden");
+  $("empty-message").classList.add("hidden");
+  showMockCase();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showMockCase() {
+  stopTimer();
+  stopMic();
+  renderProgress();
+  currentCase = mock.cases[mock.index];
+  $("mock-status").textContent = `모의면접 ${mock.index + 1} / ${mock.cases.length}`;
+  $("case-card").classList.remove("hidden");
+  showCase(currentCase);
+}
+
+// 모의면접 화면 상태를 원래대로 (기록은 이미 저장됨)
+function endMock() {
+  mock = null;
+  stopTimer();
+  stopMic();
+  $("mock-status").textContent = "";
+  $("mock-btn").classList.remove("hidden");
+  $("mock-stop").classList.add("hidden");
+  $("next-btn").classList.remove("hidden");
+}
+
+// 다 풀면 결과 요약: 총 시간, 키워드 비율, 문제별 평가
+function finishMock() {
+  const results = mock.results;
+  endMock();
+  renderProgress();
+  $("case-card").classList.add("hidden");
+  $("next-btn").classList.add("hidden");
+  const totalSec = results.reduce((n, r) => n + r.seconds, 0);
+  const checked = results.reduce((n, r) => n + r.checked, 0);
+  const total = results.reduce((n, r) => n + r.total, 0);
+  const box = $("mock-result");
+  box.innerHTML = "";
+  const h = document.createElement("h2");
+  h.textContent = "🎯 모의면접 결과";
+  const sum = document.createElement("p");
+  sum.className = "mock-summary";
+  sum.textContent = `${results.length}문제 · 총 ${formatTime(totalSec)} · 핵심 키워드 ${checked}/${total}개 (${total ? Math.round((checked / total) * 100) : 0}%)`;
+  const ul = document.createElement("ul");
+  ul.className = "mock-list";
+  results.forEach((r) => {
+    const li = document.createElement("li");
+    li.textContent = `${RATING_EMOJI[r.rating]} ${r.c.title} · ${formatTime(r.seconds)} · 키워드 ${r.checked}/${r.total}`;
+    ul.appendChild(li);
+  });
+  const again = results.filter((r) => r.rating === "again").length;
+  const tip = document.createElement("p");
+  tip.className = "mock-tip";
+  tip.textContent = again
+    ? `🔁 다시 볼 문제 ${again}개는 "다시 볼 문제만"에서 복습할 수 있어요.`
+    : "모든 문제를 잘 마쳤어요. 다른 분야로도 도전해 보세요!";
+  const actions = document.createElement("div");
+  actions.className = "mock-actions";
+  const retry = document.createElement("button");
+  retry.className = "btn primary";
+  retry.textContent = "한 번 더 모의면접";
+  retry.onclick = startMock;
+  const close = document.createElement("button");
+  close.className = "btn";
+  close.textContent = "일반 연습으로";
+  close.onclick = nextCase;
+  actions.append(retry, close);
+  box.append(h, sum, ul, tip, actions);
+  box.classList.remove("hidden");
+}
+
 const RATING_LABEL = { good: "😊 잘했어요", ok: "🙂 보통", again: "🔁 다시 볼래요" };
 
 function renderHistory() {
@@ -513,6 +607,8 @@ function renderList() {
 
 // 목록에서 고른 문제를 연습 화면에 띄우기
 function practiceCase(id) {
+  if (mock) endMock();
+  $("mock-result").classList.add("hidden");
   stopTimer();
   stopMic();
   currentCase = CASES.find((c) => c.id === id);
@@ -539,6 +635,8 @@ document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => showView(t.d
 $("start-btn").onclick = startAnswer;
 $("reveal-btn").onclick = reveal;
 $("next-btn").onclick = nextCase;
+$("mock-btn").onclick = startMock;
+$("mock-stop").onclick = nextCase;
 $("next-step-btn").onclick = nextStep;
 $("case-search").oninput = renderList;
 $("mic-btn").onclick = toggleMic;
