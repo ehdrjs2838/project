@@ -375,3 +375,6 @@ html.dark .streak.done { color: #86efac; }
 body { padding-bottom: 4.5rem; }
 /* 체크박스 두 개를 한 묶음으로 (PC에서 오른쪽에 나란히) */
 .toggles { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+/* 기록 화면: 버튼이 많아져 제목이 눌리지 않도록 줄바꿈 허용 */
+.history-head { flex-wrap: wrap; gap: 0.5rem; }
+.history-head h2 { white-space: nowrap; }

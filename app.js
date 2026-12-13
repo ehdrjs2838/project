@@ -785,3 +785,56 @@ $("star-btn").onclick = () => {
   localStorage.setItem(starKey(), JSON.stringify(stars));
   updateStarButton();
 };
+
+// ---------- 학습 기록 백업·불러오기 ----------
+// 기록은 브라우저마다 따로 저장되므로, 파일로 옮겨 휴대폰↔PC에서 이어서 공부할 수 있게 함
+$("backup-btn").onclick = () => {
+  const data = { app: "nurseInterview", version: 1, exportedAt: new Date().toISOString(),
+                 records: loadRecords(), stars: loadStars() };
+  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `간호면접_기록백업_${dayKey(Date.now())}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $("note-hint").textContent = `기록 ${data.records.length}건과 즐겨찾기 ${data.stars.length}개를 백업 파일로 저장했어요.`;
+};
+
+$("restore-btn").onclick = () => $("restore-file").click();
+$("restore-file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = ""; // 같은 파일을 다시 골라도 동작하도록
+  if (!file) return;
+  $("note-hint").textContent = importBackup(await file.text());
+};
+
+// 백업 글(JSON)을 읽어 지금 기록에 합침. 같은 기록(시각·케이스가 같음)은 한 번만 넣음
+function importBackup(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { return "⚠️ 백업 파일을 읽을 수 없어요. 이 사이트에서 저장한 .json 파일인지 확인해 주세요."; }
+  if (!data || data.app !== "nurseInterview" || !Array.isArray(data.records)) {
+    return "⚠️ 이 사이트의 백업 파일이 아니에요.";
+  }
+  const ids = new Set(CASES.map((c) => c.id));
+  const valid = data.records.filter((r) => r && ids.has(r.caseId) && typeof r.date === "string" && ["good", "ok", "again"].includes(r.rating));
+  const records = loadRecords();
+  const seen = new Set(records.map((r) => r.date + "|" + r.caseId));
+  let added = 0;
+  valid.forEach((r) => {
+    const k = r.date + "|" + r.caseId;
+    if (!seen.has(k)) { seen.add(k); records.push(r); added++; }
+  });
+  records.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)); // 시간순 유지(최근 평가 판단용)
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  const stars = loadStars();
+  let starAdded = 0;
+  (Array.isArray(data.stars) ? data.stars : []).forEach((id) => {
+    if (ids.has(id) && !stars.includes(id)) { stars.push(id); starAdded++; }
+  });
+  localStorage.setItem(starKey(), JSON.stringify(stars));
+  renderHistory();
+  renderProgress();
+  return `✅ 기록 ${added}건과 즐겨찾기 ${starAdded}개를 불러왔어요. (이미 있던 기록은 건너뜀)`;
+}
