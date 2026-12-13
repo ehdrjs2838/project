@@ -347,3 +347,7 @@ html.dark .timer.over, html.dark .mic-status { color: #f87171; }
   .tabs { flex-wrap: nowrap; gap: 0.1rem; }
   .tab { padding: 0.35rem 0.6rem; }
 }
+
+/* 오늘 목표 달성 시 강조 */
+.streak.done { color: #15803d; }
+html.dark .streak.done { color: #86efac; }

@@ -13,6 +13,7 @@ let deck = [];          // 아직 안 나온 문제 목록 (다 돌면 다시 �
 let deckKey = "";       // 덱을 만든 필터 조건
 let mock = null;        // 모의면접 진행 상태 { cases, index, results }
 const MOCK_SIZE = 5;
+const DAILY_GOAL = 5;    // 하루 연습 목표 문제 수
 
 const $ = (id) => document.getElementById(id);
 
@@ -86,7 +87,10 @@ function renderProgress() {
   $("progress-text").textContent =
     `${selectedCategory} ${inCat.length}문제 중 ${done}문제 연습` + (again ? ` · 다시 볼 문제 ${again}개` : "");
   const { today, streak } = studyStats();
-  $("streak").textContent = `오늘 ${today}문제` + (streak > 0 ? ` · 🔥 ${streak}일 연속` : "");
+  // 하루 목표(DAILY_GOAL문제)를 채우면 ✅ 표시
+  const goal = today >= DAILY_GOAL ? " ✅ 오늘 목표 달성!" : "";
+  $("streak").textContent = `오늘 ${today}/${DAILY_GOAL}문제` + goal + (streak > 0 ? ` · 🔥 ${streak}일 연속` : "");
+  $("streak").classList.toggle("done", today >= DAILY_GOAL);
 }
 
 // 날짜를 "2026-12-13" 같은 내 컴퓨터 기준 날짜 문자열로
