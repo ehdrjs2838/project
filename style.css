@@ -301,3 +301,35 @@ footer {
 .mock-list li { margin-bottom: 0.25rem; }
 .mock-tip { color: #4b5563; font-size: 0.92rem; }
 .mock-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* 화면 모드 버튼 */
+.theme-btn { border: none; background: transparent; font-size: 1.1rem; cursor: pointer; padding: 0.3rem 0.5rem; border-radius: 999px; }
+.theme-btn:hover { background: rgba(127, 127, 127, 0.15); }
+
+/* ---------- 다크 모드: 밝은 색만 어두운 색으로 덮어쓰기 ---------- */
+html.dark { color-scheme: dark; }
+html.dark body { background: #0f172a; color: #e5e7eb; }
+html.dark .topbar, html.dark .card, html.dark .chip, html.dark .btn,
+html.dark textarea, html.dark select, html.dark .case-search { background: #1e293b; color: #e5e7eb; border-color: #334155; }
+html.dark .tab { color: #cbd5e1; }
+html.dark .tab.active, html.dark .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+html.dark .chip.active { background: #134e4a; border-color: #5eead4; color: #99f6e4; }
+html.dark .chip.active .chip-count { color: #99f6e4; }
+html.dark .progress-bar { background: #334155; }
+html.dark .case-info, html.dark .my-answer, html.dark textarea:disabled, html.dark .case-item:hover { background: #172033; border-color: #334155; }
+html.dark .model-answer, html.dark .keywords li.auto label { background: #12312f; border-color: #2dd4bf; }
+html.dark .keywords label { border-color: #334155; }
+html.dark .badge { background: #0f766e; color: #fff; }
+html.dark .tag { color: #5eead4; border-color: #2dd4bf; }
+html.dark .case-info dt, html.dark .step-label, html.dark .review h3, html.dark .streak, html.dark .mock-status,
+html.dark .auto-hint, html.dark .keywords input:checked + span { color: #5eead4; }
+html.dark .progress-text, html.dark .review-toggle, html.dark .list-hint, html.dark .mock-tip { color: #cbd5e1; }
+html.dark .hint, html.dark .card.empty, html.dark .chip-count, html.dark .history .meta, html.dark .history .empty, html.dark footer { color: #94a3b8; }
+html.dark .case-item, html.dark .stats th, html.dark .stats td, html.dark .history li { border-color: #273449; }
+html.dark .review { border-top-color: #334155; }
+html.dark .rate.good:hover { background: #14532d; }
+html.dark .rate.ok:hover { background: #713f12; }
+html.dark .rate.again:hover, html.dark .btn.secondary.recording { background: #7f1d1d; color: #fecaca; }
+html.dark .btn.danger { color: #fca5a5; border-color: #7f1d1d; }
+html.dark .timer.warning { color: #fbbf24; }
+html.dark .timer.over, html.dark .mic-status { color: #f87171; }

@@ -4,7 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>간호 면접 케이스 연습</title>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
+  <script>
+    // 저장된 화면 모드(없으면 기기 설정)를 페이지가 그려지기 전에 적용해 깜빡임 방지
+    (function () {
+      var t = localStorage.getItem("nurseInterview.theme");
+      if (t === "dark" || (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches))
+        document.documentElement.classList.add("dark");
+    })();
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -13,6 +21,7 @@
       <button class="tab active" data-view="practice">연습</button>
       <button class="tab" data-view="list">문제 목록</button>
       <button class="tab" data-view="history">기록</button>
+      <button class="theme-btn" id="theme-btn" aria-label="어두운 화면으로 바꾸기">🌙</button>
     </nav>
   </header>
 
@@ -153,7 +162,7 @@
     실제 처치는 소속 병원 지침과 의사 처방을 따르며, 내용은 교과서·실습 지침으로 확인하세요.
   </footer>
 
-  <script src="cases.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="cases.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

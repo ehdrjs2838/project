@@ -636,6 +636,20 @@ $("start-btn").onclick = startAnswer;
 $("reveal-btn").onclick = reveal;
 $("next-btn").onclick = nextCase;
 $("mock-btn").onclick = startMock;
+
+// ---------- 다크 모드 ----------
+// 버튼을 누를 때마다 밝은 화면 ↔ 어두운 화면, 선택은 이 브라우저에 저장
+function updateThemeButton() {
+  const dark = document.documentElement.classList.contains("dark");
+  $("theme-btn").textContent = dark ? "☀️" : "🌙";
+  $("theme-btn").setAttribute("aria-label", dark ? "밝은 화면으로 바꾸기" : "어두운 화면으로 바꾸기");
+}
+$("theme-btn").onclick = () => {
+  const dark = document.documentElement.classList.toggle("dark");
+  localStorage.setItem("nurseInterview.theme", dark ? "dark" : "light");
+  updateThemeButton();
+};
+updateThemeButton();
 $("mock-stop").onclick = nextCase;
 $("next-step-btn").onclick = nextStep;
 $("case-search").oninput = renderList;
