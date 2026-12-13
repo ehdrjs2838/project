@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>간호 면접 케이스 연습</title>
-  <link rel="stylesheet" href="style.css?v=29">
+  <link rel="stylesheet" href="style.css?v=30">
   <script>
     // 저장된 화면 모드(없으면 기기 설정)를 페이지가 그려지기 전에 적용해 깜빡임 방지
     (function () {
@@ -52,9 +52,14 @@
         <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
       </div>
 
-      <!-- 모의면접: 고른 분야에서 5문제를 연달아 풀고 결과를 한 번에 봄 -->
+      <!-- 모의면접: 고른 분야에서 3/5/10문제를 연달아 풀고 결과를 한 번에 봄 -->
       <div class="mock-bar">
-        <button class="btn" id="mock-btn">🎯 모의면접 시작 (5문제 연속)</button>
+        <button class="btn" id="mock-btn">🎯 모의면접 시작</button>
+        <select id="mock-size" aria-label="모의면접 문제 수">
+          <option value="3">3문제</option>
+          <option value="5" selected>5문제</option>
+          <option value="10">10문제</option>
+        </select>
         <span class="mock-status" id="mock-status"></span>
         <button class="btn hidden" id="mock-stop">그만하기</button>
       </div>
@@ -183,7 +188,7 @@
   </footer>
 
   <button class="to-top hidden" id="to-top" aria-label="맨 위로">▲</button>
-  <script src="cases.js?v=29"></script>
-  <script src="app.js?v=29"></script>
+  <script src="cases.js?v=30"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>

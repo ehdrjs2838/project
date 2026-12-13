@@ -12,7 +12,7 @@ let secondsSoFar = 0;   // 앞 질문들에서 쓴 답변 시간
 let deck = [];          // 아직 안 나온 문제 목록 (다 돌면 다시 섞음)
 let deckKey = "";       // 덱을 만든 필터 조건
 let mock = null;        // 모의면접 진행 상태 { cases, index, results }
-const MOCK_SIZE = 5;
+const MOCK_SIZE = 5;     // 모의면접 기본 문제 수 (화면에서 3/5/10 선택 가능)
 const DAILY_GOAL = 5;    // 하루 연습 목표 문제 수
 
 const $ = (id) => document.getElementById(id);
@@ -372,9 +372,10 @@ function rate(rating) {
 function startMock() {
   const list = candidateCases();
   if (list.length === 0) return;
-  mock = { cases: shuffle([...list]).slice(0, MOCK_SIZE), index: 0, results: [] };
+  mock = { cases: shuffle([...list]).slice(0, Number($("mock-size").value) || MOCK_SIZE), index: 0, results: [] };
   $("mock-result").classList.add("hidden");
   $("mock-btn").classList.add("hidden");
+  $("mock-size").classList.add("hidden");
   $("mock-stop").classList.remove("hidden");
   $("next-btn").classList.add("hidden");
   $("empty-message").classList.add("hidden");
@@ -399,6 +400,7 @@ function endMock() {
   stopMic();
   $("mock-status").textContent = "";
   $("mock-btn").classList.remove("hidden");
+  $("mock-size").classList.remove("hidden");
   $("mock-stop").classList.add("hidden");
   $("next-btn").classList.remove("hidden");
 }
@@ -888,3 +890,10 @@ $("hint-btn").onclick = () => {
   box.classList.toggle("hidden", !open);
   $("hint-btn").setAttribute("aria-expanded", String(open));
 };
+
+// ---------- 모의면접 문제 수 선택 (3/5/10, 마지막 선택 기억) ----------
+(() => {
+  const saved = localStorage.getItem("nurseInterview.mockSize");
+  if (["3", "5", "10"].includes(saved)) $("mock-size").value = saved;
+  $("mock-size").onchange = () => localStorage.setItem("nurseInterview.mockSize", $("mock-size").value);
+})();

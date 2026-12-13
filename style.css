@@ -400,3 +400,7 @@ html.dark .hint-box { background: #2a2414; border-color: #78591c; color: #fde68a
 html.dark .list-meta { color: #94a3b8; }
 html.dark .list-bar { background: #334155; }
 html.dark .list-bar > div { background: #2dd4bf; }
+
+/* 모의면접 문제 수 선택 */
+#mock-size { padding: 0.45rem 0.5rem; border-radius: 8px; border: 1px solid #d1d5db; font: inherit; font-size: 0.9rem; background: #fff; color: inherit; }
+html.dark #mock-size { background: #1e293b; border-color: #475569; color: #e2e8f0; }
