@@ -392,3 +392,11 @@ body { padding-bottom: 4.5rem; }
 .hint-box li { margin: 0.15rem 0; }
 html.dark .hint-btn { color: #fcd34d; border-color: #b45309; }
 html.dark .hint-box { background: #2a2414; border-color: #78591c; color: #fde68a; }
+
+/* 문제 목록: 분야별 연습 진행 */
+.list-meta { float: right; font-size: 0.8rem; font-weight: 500; color: #6b7280; margin-top: 0.25rem; }
+.list-bar { height: 5px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 0.2rem 0 0.6rem; }
+.list-bar > div { height: 100%; background: #0f766e; border-radius: 999px; transition: width 0.3s; }
+html.dark .list-meta { color: #94a3b8; }
+html.dark .list-bar { background: #334155; }
+html.dark .list-bar > div { background: #2dd4bf; }

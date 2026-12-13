@@ -591,7 +591,19 @@ function renderList() {
     card.className = "card";
     const h2 = document.createElement("h2");
     h2.textContent = `${cat} (${cases.length})`;
+    // 분야별 진행: 연습한 문제 수 막대 + 🔁 개수 (검색 중이면 검색된 문제 기준)
+    const done = cases.filter((c) => ratings[c.id]).length;
+    const again = cases.filter((c) => ratings[c.id] === "again").length;
+    const meta = document.createElement("span");
+    meta.className = "list-meta";
+    meta.textContent = `연습 ${done}/${cases.length}` + (again ? ` · 🔁 ${again}` : "");
+    h2.appendChild(meta);
     card.appendChild(h2);
+    const bar = document.createElement("div");
+    bar.className = "list-bar";
+    bar.innerHTML = "<div></div>";
+    bar.firstChild.style.width = `${Math.round((done / cases.length) * 100)}%`;
+    card.appendChild(bar);
     const ul = document.createElement("ul");
     ul.className = "case-list";
     cases.forEach((c) => {
