@@ -75,6 +75,10 @@ function candidateCases() {
     const ratings = latestRatings();
     list = list.filter((c) => ratings[c.id] === "again");
   }
+  if ($("star-only").checked) {
+    const stars = loadStars();
+    list = list.filter((c) => stars.includes(c.id));
+  }
   return list;
 }
 
@@ -139,7 +143,7 @@ function nextCase() {
 
 // 조건에 맞는 문제를 섞어 한 바퀴 다 나올 때까지 겹치지 않게 출제
 function drawFromDeck(list) {
-  const key = selectedCategory + "|" + $("review-only").checked + "|" + list.map((c) => c.id).join(",");
+  const key = selectedCategory + "|" + $("review-only").checked + "|" + $("star-only").checked + "|" + list.map((c) => c.id).join(",");
   if (key !== deckKey) {
     deckKey = key;
     deck = [];
@@ -167,6 +171,7 @@ function showCase(c) {
   $("case-title").textContent = c.title;
   $("case-patient").textContent = c.patient;
   $("case-situation").textContent = c.situation;
+  updateStarButton();
   stepIndex = 0;
   checkedSoFar = 0;
   answersSoFar = [];
@@ -563,6 +568,7 @@ const RATING_EMOJI = { good: "😊", ok: "🙂", again: "🔁" };
 
 function renderList() {
   const ratings = latestRatings();
+  const stars = loadStars();
   const box = $("case-list");
   box.innerHTML = "";
   // 검색어: 제목·태그·환자·상황·질문에서 찾기 (띄어쓰기 무시)
@@ -592,7 +598,7 @@ function renderList() {
       btn.className = "case-item";
       btn.innerHTML = `<span class="status"></span><span class="name"></span><span class="tag"></span>`;
       btn.querySelector(".status").textContent = RATING_EMOJI[ratings[c.id]] || "·";
-      btn.querySelector(".name").textContent = c.title;
+      btn.querySelector(".name").textContent = (stars.includes(c.id) ? "⭐ " : "") + c.title;
       btn.querySelector(".tag").textContent = c.tag || "";
       btn.onclick = () => practiceCase(c.id);
       li.appendChild(btn);
@@ -683,6 +689,7 @@ $("next-step-btn").onclick = nextStep;
 $("case-search").oninput = renderList;
 $("mic-btn").onclick = toggleMic;
 $("review-only").onchange = nextCase;
+$("star-only").onchange = nextCase;
 $("time-limit").onchange = () => { if (!answering) elapsed = 0; updateTimerDisplay(); };
 document.querySelectorAll(".rate").forEach((b) => (b.onclick = () => rate(b.dataset.rating)));
 // 답변 중 Ctrl+Enter(맥은 Cmd+Enter)로 모범답안 보기
@@ -757,3 +764,24 @@ window.addEventListener("scroll", () => {
   $("to-top").classList.toggle("hidden", window.scrollY < 600);
 }, { passive: true });
 $("to-top").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+// ---------- 즐겨찾기 (⭐) ----------
+// 다시 보고 싶은 케이스를 별표로 저장 (localStorage에 id 목록)
+function starKey() { return "nurseInterview.stars"; }  // 함수로 둬서 파일 앞부분에서 불러도 안전
+function loadStars() {
+  try { return JSON.parse(localStorage.getItem(starKey())) || []; } catch { return []; }
+}
+function updateStarButton() {
+  const on = !!currentCase && loadStars().includes(currentCase.id);
+  $("star-btn").textContent = on ? "⭐" : "☆";
+  $("star-btn").setAttribute("aria-pressed", on);
+  $("star-btn").title = on ? "즐겨찾기 해제" : "즐겨찾기";
+}
+$("star-btn").onclick = () => {
+  if (!currentCase) return;
+  const stars = loadStars();
+  const i = stars.indexOf(currentCase.id);
+  if (i >= 0) stars.splice(i, 1); else stars.push(currentCase.id);
+  localStorage.setItem(starKey(), JSON.stringify(stars));
+  updateStarButton();
+};

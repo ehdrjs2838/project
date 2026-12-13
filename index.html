@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>간호 면접 케이스 연습</title>
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
   <script>
     // 저장된 화면 모드(없으면 기기 설정)를 페이지가 그려지기 전에 적용해 깜빡임 방지
     (function () {
@@ -38,6 +38,10 @@
           <input type="checkbox" id="review-only">
           다시 볼 문제만
         </label>
+        <label class="review-toggle">
+          <input type="checkbox" id="star-only">
+          ⭐ 즐겨찾기만
+        </label>
       </div>
 
       <div class="progress" id="progress">
@@ -55,7 +59,7 @@
       <div id="mock-result" class="card mock-result hidden"></div>
 
       <div id="empty-message" class="card empty hidden">
-        조건에 맞는 문제가 없어요. 분야나 "다시 볼 문제만" 설정을 바꿔 보세요.
+        조건에 맞는 문제가 없어요. 분야나 "다시 볼 문제만"·"⭐ 즐겨찾기만" 설정을 바꿔 보세요.
       </div>
 
       <article id="case-card" class="card">
@@ -63,6 +67,7 @@
           <span class="badge" id="case-category"></span>
           <span class="tag" id="case-tag"></span>
           <span class="case-title" id="case-title"></span>
+          <button class="star-btn" id="star-btn" aria-pressed="false" title="즐겨찾기">☆</button>
         </div>
         <dl class="case-info">
           <dt>환자</dt><dd id="case-patient"></dd>
@@ -171,7 +176,7 @@
   </footer>
 
   <button class="to-top hidden" id="to-top" aria-label="맨 위로">▲</button>
-  <script src="cases.js?v=20"></script>
-  <script src="app.js?v=20"></script>
+  <script src="cases.js?v=21"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

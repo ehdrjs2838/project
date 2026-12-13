@@ -360,3 +360,10 @@ html.dark .streak.done { color: #86efac; }
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 .to-top:hover { background: #115e59; }
+
+/* 즐겨찾기 버튼 */
+.star-btn {
+  margin-left: auto; background: none; border: none; cursor: pointer;
+  font-size: 1.35rem; line-height: 1; padding: 0.15rem 0.3rem; color: #d97706;
+}
+.star-btn:hover { transform: scale(1.1); }
