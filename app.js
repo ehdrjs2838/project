@@ -83,6 +83,29 @@ function renderProgress() {
   const again = inCat.filter((c) => ratings[c.id] === "again").length;
   $("progress-text").textContent =
     `${selectedCategory} ${inCat.length}문제 중 ${done}문제 연습` + (again ? ` · 다시 볼 문제 ${again}개` : "");
+  const { today, streak } = studyStats();
+  $("streak").textContent = `오늘 ${today}문제` + (streak > 0 ? ` · 🔥 ${streak}일 연속` : "");
+}
+
+// 날짜를 "2026-12-13" 같은 내 컴퓨터 기준 날짜 문자열로
+function dayKey(date) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// 오늘 푼 문제 수와 연속 학습일(오늘 안 했으면 어제까지 이어진 날 수)
+function studyStats() {
+  const days = new Set(loadRecords().map((r) => dayKey(r.date)));
+  const todayKey = dayKey(Date.now());
+  const today = loadRecords().filter((r) => dayKey(r.date) === todayKey).length;
+  let streak = 0;
+  const cursor = new Date();
+  if (!days.has(todayKey)) cursor.setDate(cursor.getDate() - 1);
+  while (days.has(dayKey(cursor))) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return { today, streak };
   $("progress-fill").style.width = inCat.length ? (done / inCat.length) * 100 + "%" : "0";
 }
 
@@ -444,8 +467,20 @@ function renderList() {
   const ratings = latestRatings();
   const box = $("case-list");
   box.innerHTML = "";
+  // 검색어: 제목·태그·환자·상황·질문에서 찾기 (띄어쓰기 무시)
+  const q = $("case-search").value.replace(/\s+/g, "").toLowerCase();
+  const matches = (c) =>
+    !q ||
+    [c.title, c.tag, c.patient, c.situation, ...c.steps.map((s) => s.question)]
+      .join(" ")
+      .replace(/\s+/g, "")
+      .toLowerCase()
+      .includes(q);
+  let shown = 0;
   CATEGORIES.forEach((cat) => {
-    const cases = CASES.filter((c) => c.category === cat);
+    const cases = CASES.filter((c) => c.category === cat && matches(c));
+    if (cases.length === 0) return;
+    shown += cases.length;
     const card = document.createElement("div");
     card.className = "card";
     const h2 = document.createElement("h2");
@@ -468,6 +503,12 @@ function renderList() {
     card.appendChild(ul);
     box.appendChild(card);
   });
+  if (shown === 0) {
+    const empty = document.createElement("div");
+    empty.className = "card empty";
+    empty.textContent = "검색 결과가 없어요. 다른 단어로 찾아보세요.";
+    box.appendChild(empty);
+  }
 }
 
 // 목록에서 고른 문제를 연습 화면에 띄우기
@@ -499,6 +540,7 @@ $("start-btn").onclick = startAnswer;
 $("reveal-btn").onclick = reveal;
 $("next-btn").onclick = nextCase;
 $("next-step-btn").onclick = nextStep;
+$("case-search").oninput = renderList;
 $("mic-btn").onclick = toggleMic;
 $("review-only").onchange = nextCase;
 $("time-limit").onchange = () => { if (!answering) elapsed = 0; updateTimerDisplay(); };
